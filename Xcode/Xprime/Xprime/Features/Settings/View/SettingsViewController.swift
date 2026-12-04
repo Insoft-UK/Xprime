@@ -32,6 +32,17 @@ final class SettingsViewController: NSViewController, NSTextFieldDelegate {
     override func viewDidLoad() {
         super.viewDidLoad()
         setup()
+        
+        if NSEvent.modifierFlags.contains(.option) {
+            for subview in view.subviews {
+                switch subview.identifier {
+                case Constants.Identifiers.toolsDirectory, NSUserInterfaceItemIdentifier("toolsDirectoryLabel"):
+                    subview.isHidden = false
+                default:
+                    break
+                }
+            }
+        }
     }
     
 //    override func viewDidAppear() {
@@ -75,17 +86,23 @@ final class SettingsViewController: NSViewController, NSTextFieldDelegate {
         configureThemeSelection()
         configureSubtitutionActions()
         configureKeywordNormalizationActions()
+        
+        if let textField: NSTextField = view.findView(withIdentifier: Constants.Identifiers.toolsDirectory) {
+            textField.stringValue = Settings.shared.bin
+            textField.delegate = self
+        }
     }
     
-//    func controlTextDidChange(_ notification: Notification) {
-//        guard let textField = notification.object as? NSTextField else { return }
-//
-//        switch textField.tag {
-//
-//        default:
-//            break
-//        }
-//    }
+    func controlTextDidChange(_ notification: Notification) {
+        guard let textField = notification.object as? NSTextField else { return }
+        
+        switch textField.identifier {
+        case Constants.Identifiers.toolsDirectory:
+            Settings.shared.bin = textField.stringValue
+        default:
+            break
+        }
+    }
     
     // MARK: - Actions
     @objc private func preferKeywordNormalizationToggled(_ sender: NSSwitch) {
@@ -118,6 +135,11 @@ final class SettingsViewController: NSViewController, NSTextFieldDelegate {
         Settings.shared.substitutionEnabled = false
         Settings.shared.preferredTheme = Bundle.main.resourceURL!.appending(path: "HP Connectivity Kit (Light).xpcolortheme").path
         substitution.state = .off
+        
+        if let textField: NSTextField = view.findView(withIdentifier: Constants.Identifiers.toolsDirectory) {
+            Settings.shared.bin = textField.isHidden ? "$(DEVROOT)/bin" : "/usr/local/bin"
+            textField.stringValue = Settings.shared.bin
+        }
         
         let url = URL(fileURLWithPath: Settings.shared.preferredTheme)
         theme.selectItem(withTitle: url.deletingPathExtension().lastPathComponent)

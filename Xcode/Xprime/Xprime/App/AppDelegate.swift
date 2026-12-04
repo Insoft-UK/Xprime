@@ -144,6 +144,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
 
         try? fileManager.moveItem(at: oldURL, to: newURL)
+        try? fileManager.removeItem(at: oldURL)
     }
 }
 

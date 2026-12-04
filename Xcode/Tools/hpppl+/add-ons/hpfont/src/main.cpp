@@ -34,7 +34,6 @@ namespace fs = std::filesystem;
 
 #include "../version_code.h"
 #define NAME "Adafruit GFX Font Converter"
-#define COMMAND_NAME "HPFont"
 
 // MARK: - Command Line
 void error(void) {
@@ -44,21 +43,22 @@ void error(void) {
 
 void help(void) {
     std::cerr
-    << "Insoft "<< NAME << " version, " << VERSION_NUMBER << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "Copyright (C) " << YEAR << " Insoft.\n"
+    << NAME << " version, " << VERSION << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "\n"
     << "Usage: " << COMMAND_NAME << " <input-file> [-o <output-file>] [-n <name>] [-v flags]\n"
     << "\n"
     << "Options:\n"
-    << "  -o <output-file>        Specify the filename for generated .hpprgm file.\n"
-    << "  -c or --compress        Specify if the PPL code should be compressed.\n"
-    << "  -n or --name            Specify the variable name to use.\n"
+    << "  -o <output-file>           Specify the filename for generated .hpprgm file.\n"
+    << "  -m or --minify             Specify whether the PPL code should be minified.\n"
+    << "  -n or --name               Specify the variable name to use.\n"
     << "\n"
     << "Additional Commands:\n"
     << "  " << COMMAND_NAME << " {--version | --help }\n"
-    << "    --version              Display the version information.\n"
-    << "    --help                 Show this help message.\n"
-    << "    --ppl                  Only esesntial PPL code.\n";
+    << "    --version                Display the version information.\n"
+    << "    --build                  Display the build information.\n"
+    << "    --help                   Show this help message.\n"
+    << "    --ppl                    Only esesntial PPL code.\n";
 }
 
 // MARK: -
@@ -285,7 +285,7 @@ int main(int argc, const char **argv)
                 continue;
             }
             
-            if ( args == "-c" || args == "--compress" ) {
+            if ( args == "-m" || args == "--minify" ) {
                 minify = true;
                 continue;
             }
@@ -302,12 +302,12 @@ int main(int argc, const char **argv)
             }
             
             if (args == "--version") {
-                std::cout << VERSION_NUMBER << "." << BUNDLE_VERSION << "\n";
+                std::cout << VERSION << "\n";
                 return 0;
             }
             
             if (args == "--build") {
-                std::cout << NUMERIC_BUILD << "\n";
+                std::cout << BUNDLE_VERSION << "\n";
                 return 0;
             }
             

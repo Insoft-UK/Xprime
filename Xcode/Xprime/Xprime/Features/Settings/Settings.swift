@@ -30,6 +30,7 @@ private enum DefaultsKey {
     static let recentFiles = "RecentFiles"
     static let keywordNormalization = "KeywordNormalization"
     static let autoIndentation = "AutoIndentation"
+    static let bin = "bin"
 }
 
 final class Settings {
@@ -60,4 +61,7 @@ final class Settings {
     
     @UserDefault(key: "AutoIndentation", defaultValue: true)
     var autoIndentation: Bool
+    
+    @UserDefault(key: DefaultsKey.bin, defaultValue: Constants.Toolchain.bin)
+    var bin: String
 }

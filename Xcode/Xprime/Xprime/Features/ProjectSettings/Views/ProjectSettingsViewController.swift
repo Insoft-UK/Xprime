@@ -91,9 +91,6 @@ final class ProjectSettingsViewController: NSViewController, NSTextFieldDelegate
         case 2:
             ProjectSettings.shared.lib = textField.stringValue
             
-        case 3:
-            ProjectSettings.shared.bin = textField.stringValue
-            
         default:
             break
         }
@@ -101,10 +98,9 @@ final class ProjectSettingsViewController: NSViewController, NSTextFieldDelegate
     
     @IBAction func defaultSettings(_ sender: Any) {
         ProjectSettings.shared.plainFallbackText = true
-        ProjectSettings.shared.compression = false
+        ProjectSettings.shared.minification = false
         ProjectSettings.shared.include = Constants.Toolchain.include
         ProjectSettings.shared.lib = Constants.Toolchain.lib
-        ProjectSettings.shared.bin = Constants.Toolchain.bin
         
         librarySearchPath.stringValue = ProjectSettings.shared.lib
         headerSearchPath.stringValue = ProjectSettings.shared.include

@@ -27,5 +27,5 @@
 #include "image.hpp"
 
 namespace hpprime {
-    std::string DIMGROB_P(image::Image image, const unsigned int grob);
+    std::string DIMGROB_P(image::Image& image, const unsigned int grob);
 };

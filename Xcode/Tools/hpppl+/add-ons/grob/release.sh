@@ -15,8 +15,7 @@ HTDOCS="/Applications/MAMP/htdocs"
 
 # Build configurations: source | destination | platform.
 BUILDS=(
-    "build/arm64/${TOOL_NAME}|${HTDOCS}/downloads/macos|macos_arm64"
-    "build/x86_64/${TOOL_NAME}|${HTDOCS}/downloads/macos|macos_x86_64"
+    "${TOOL_NAME}-universal.pkg|${HTDOCS}/downloads/macos|macos_universal"
     "build/win_x86_64/${TOOL_NAME}.exe|${HTDOCS}/downloads/pc|win_x86_64"
     "build/linux_x86_64/${TOOL_NAME}|${HTDOCS}/downloads/linux|linux_x86_64"
 )
@@ -47,9 +46,7 @@ for BUILD in "${BUILDS[@]}"; do
         exit 1
     fi
 
-    DATE="$(date -r "$EXECUTABLE" +%Y%m%d)"
-
-    FILENAME="${TOOL_NAME}-${PLATFORM}-${DATE}.zip"
+    FILENAME="${TOOL_NAME}-${PLATFORM}.zip"
 
     # Create destination directory if necessary.
     mkdir -p "$DESTINATION"

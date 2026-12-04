@@ -38,6 +38,7 @@
 #include <string>
 #include <ranges>
 #include <unordered_set>
+#include <unistd.h>
 
 #include "timer.hpp"
 #include "singleton.hpp"
@@ -63,7 +64,6 @@
 #include "../version_code.h"
 
 #define NAME "HP PPL+ Pre-Processor for HP PPL"
-#define COMMAND_NAME "hpppl+"
 #define INDENT_WIDTH indentation
 
 static unsigned int indentation = 2;
@@ -599,22 +599,23 @@ void help(void) {
     using namespace std;
     std::cerr
     << "Copyright (C) 2023-" << YEAR << " Insoft.\n"
-    << "Insoft "<< NAME << " version, " << VERSION_NUMBER << " (BUILD " << BUNDLE_VERSION << ")\n"
+    << NAME << " version, " << VERSION << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "\n"
     << "Usage: " << COMMAND_NAME << " <input-file> [-o <output-file>] [-v]\n"
     << "\n"
     << "Options:\n"
-    << "  -o <output-file>        Specify the filename for generated code.\n"
-    << "  -c or --compress        Specify whether the PPL code should be compressed.\n"
-    << "  -r or --reformat        Specify whether the PPL code should be reformatted.\n"
-    << "  -n or --named           Create the .hpprgm as a named program.\n"
-    << "  --indent                Set the indentation width for reformatting."
-    << "  -v or --verbose         Display detailed processing information.\n"
+    << "  -o <output-file>           Specify the filename for generated code.\n"
+    << "  -m or --minify             Specify whether the PPL code should be minified.\n"
+    << "  -r or --reformat           Specify whether the PPL code should be reformatted.\n"
+    << "  -n or --named              Create the .hpprgm as a named program.\n"
+    << "  --indent                   Set the indentation width for reformatting."
+    << "  -v or --verbose            Display detailed processing information.\n"
     << "\n"
     << "Additional Commands:\n"
     << "  " << COMMAND_NAME << " {--version | --help }\n"
-    << "    --version              Display the version information.\n"
-    << "    --help                 Show this help message.\n";
+    << "    --version                Display the version information.\n"
+    << "    --build                  Display the build information.\n"
+    << "    --help                   Show this help message.\n";
 }
 
 fs::path resolveAndValidateInputFile(const char *input_file) {
@@ -748,7 +749,7 @@ int main(int argc, char **argv) {
                 continue;
             }
             
-            if ( args == "-c" || args == "--compress" ) {
+            if ( args == "-m" || args == "--minify" ) {
                 minify = true;
                 reformat = false;
                 continue;
@@ -795,12 +796,12 @@ int main(int argc, char **argv) {
             }
             
             if (args == "--version") {
-                std::cout << VERSION_NUMBER << "." << BUNDLE_VERSION << "\n";
+                std::cout << VERSION << "\n";
                 return 0;
             }
             
             if (args == "--build") {
-                std::cout << NUMERIC_BUILD << "\n";
+                std::cout << BUNDLE_VERSION << "\n";
                 return 0;
             }
             
@@ -833,6 +834,9 @@ int main(int argc, char **argv) {
         inpath = resolveAndValidateInputFile(argv[n]);
     }
     
+    std::string in_ext;
+    std::string out_ext;
+    
     outpath = resolveOutputPath(inpath, outpath);
     
     if (outpath == inpath) {
@@ -840,8 +844,8 @@ int main(int argc, char **argv) {
         exit(1);
     }
     
-    auto in_ext = std::lowercased(inpath.extension().string());
-    auto out_ext = std::lowercased(outpath.extension().string());
+    in_ext = std::lowercased(inpath.extension().string());
+    out_ext = std::lowercased(outpath.extension().string());
     
     
     std::string str;
@@ -855,6 +859,15 @@ int main(int argc, char **argv) {
     Timer timer;
     
     std::string output;
+    
+//    if (!isatty(STDIN_FILENO)) {
+//        // Input is coming from a pipe or redirection
+//        std::string input{
+//            std::istreambuf_iterator<char>(std::cin),
+//            std::istreambuf_iterator<char>()
+//        };
+//        output = input;
+//    }
     
     std::array<std::string, 2> extensions = {
         ".hppplplus",

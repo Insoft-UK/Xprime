@@ -41,7 +41,7 @@ fi
 
 echo
 echo "========================================"
-echo " XPrime Release"
+echo " $APP_NAME Release"
 echo "========================================"
 echo
 echo "App:      $APP"
@@ -59,37 +59,6 @@ fi
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
-# ---------- EMBEDDED EXECUTABLES ----------
-
-BIN="$APP/Contents/Resources/Developer/usr/bin"
-
-echo
-echo "Signing embedded executables..."
-
-for executable in \
-    grob \
-    hpfont \
-    hpnote \
-    "hpppl+"
-do
-    PATH_TO_BINARY="$BIN/$executable"
-
-    if [ ! -f "$PATH_TO_BINARY" ]; then
-        echo "ERROR: Missing executable:"
-        echo "$PATH_TO_BINARY"
-        exit 1
-    fi
-
-    echo "  Signing $executable"
-
-    codesign \
-        --force \
-        --options runtime \
-        --timestamp \
-        --sign "$IDENTITY" \
-        "$PATH_TO_BINARY"
-done
-
 # ---------- SIGN MAIN APPLICATION ----------
 
 echo
@@ -101,28 +70,6 @@ codesign \
     --timestamp \
     --sign "$IDENTITY" \
     "$APP"
-
-# ---------- VERIFY INDIVIDUAL EXECUTABLES ----------
-
-echo
-echo "Verifying embedded executables..."
-
-for executable in \
-    grob \
-    hpfont \
-    hpnote \
-    "hpppl+"
-do
-    PATH_TO_BINARY="$BIN/$executable"
-
-    echo "  Checking $executable"
-
-    codesign \
-        --verify \
-        --strict \
-        --verbose=2 \
-        "$PATH_TO_BINARY"
-done
 
 # ---------- VERIFY APP ----------
 
@@ -228,11 +175,15 @@ shasum -a 256 "$FINAL"
 VERSION=$(/usr/libexec/PlistBuddy \
     -c "Print :CFBundleShortVersionString" \
     "$APP_PATH/Contents/Info.plist")
+    
+BUNDLE_ID=$(/usr/libexec/PlistBuddy \
+    -c "Print :CFBundleIdentifier" \
+    "${APP_PATH}/Contents/Info.plist")
 
 DATE=$(date +%Y%m%d)
 
 SOURCE="dist/${APP_NAME}.zip"
-DESTINATION="dist/${APP_NAME}_${DATE}.zip"
+DESTINATION="dist/${BUNDLE_ID}.zip"
 
 rm -f "$DESTINATION"
 mv "$SOURCE" "$DESTINATION"

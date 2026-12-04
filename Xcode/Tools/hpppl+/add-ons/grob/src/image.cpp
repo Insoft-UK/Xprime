@@ -25,6 +25,14 @@
 #include <fstream>
 #include <iostream>
 
+//#include <algorithm>
+//#include <array>
+//#include <cmath>
+//#include <stdexcept>
+#include <unordered_map>
+#include <utility>
+
+
 #include <png.h>
 
 #define BI_RGB 0
@@ -56,33 +64,33 @@ typedef struct __attribute__((__packed__)) {
 } BIPHeader;
 
 #if __cplusplus >= 202302L
-    #include <bit>
-    using std::byteswap;
+#include <bit>
+using std::byteswap;
 #elif __cplusplus >= 201103L
-    #include <cstdint>
-    namespace std {
-        template <typename T>
-        T byteswap(T u)
+#include <cstdint>
+namespace std {
+    template <typename T>
+    T byteswap(T u)
+    {
+        
+        static_assert (CHAR_BIT == 8, "CHAR_BIT != 8");
+        
+        union
         {
-            
-            static_assert (CHAR_BIT == 8, "CHAR_BIT != 8");
-            
-            union
-            {
-                T u;
-                unsigned char u8[sizeof(T)];
-            } source, dest;
-            
-            source.u = u;
-            
-            for (size_t k = 0; k < sizeof(T); k++)
-                dest.u8[k] = source.u8[sizeof(T) - k - 1];
-            
-            return dest.u;
-        }
+            T u;
+            unsigned char u8[sizeof(T)];
+        } source, dest;
+        
+        source.u = u;
+        
+        for (size_t k = 0; k < sizeof(T); k++)
+            dest.u8[k] = source.u8[sizeof(T) - k - 1];
+        
+        return dest.u;
     }
+}
 #else
-    #error "C++11 or newer is required"
+#error "C++11 or newer is required"
 #endif
 
 static void flipBitmapImageVertically(const image::Image &image)
@@ -101,22 +109,22 @@ static image::Image loadBMPImage(const std::filesystem::path& path)
 {
     BIPHeader bip_header{};
     image::Image image{};
-
+    
     std::ifstream infile(path, std::ios::binary);
     if (!infile)
         return image;
-
+    
     infile.read(reinterpret_cast<char*>(&bip_header), sizeof(BIPHeader));
-
+    
     // Signature check
     std::string_view type{ bip_header.fileHeader.bfType, 2 };
     if (type != "BM")
         return image;
-
+    
     // Only uncompressed BMP supported
     if (bip_header.biCompression != BI_RGB)
         return image;
-
+    
     switch (bip_header.biBitCount) {
         case 32:
             image.colorType = image::ColourType::RGBA;
@@ -157,63 +165,63 @@ static image::Image loadBMPImage(const std::filesystem::path& path)
         default:
             break;
     }
-
+    
     // Fix: infer image size when missing (BI_RGB allows 0)
     if (bip_header.biSizeImage == 0) {
         bip_header.biSizeImage =
-            ((bip_header.biWidth * bip_header.biBitCount + 31) / 32) * 4 *
-            std::abs(bip_header.biHeight);
+        ((bip_header.biWidth * bip_header.biBitCount + 31) / 32) * 4 *
+        std::abs(bip_header.biHeight);
     } else {
         // biSizeImage may be incorrect, so calculate the image data size manually instead.
         auto size =
-            ((bip_header.biWidth * bip_header.biBitCount + 31) / 32) * 4 *
-            std::abs(bip_header.biHeight);
+        ((bip_header.biWidth * bip_header.biBitCount + 31) / 32) * 4 *
+        std::abs(bip_header.biHeight);
         image.pixels.resize(size);
     }
-
+    
     /*
-      Fix: determine palette size correctly
-    */
+     Fix: determine palette size correctly
+     */
     if (bip_header.biClrUsed == 0 && bip_header.biBitCount <= 8) {
         bip_header.biClrUsed = 1u << bip_header.biBitCount;
         bip_header.biClImportant = bip_header.biClrUsed;
     }
-
+    
     // Fix: infer palette from bfOffBits if present
     if (bip_header.fileHeader.bfOffBits > sizeof(BIPHeader)) {
         size_t inferred =
-            (bip_header.fileHeader.bfOffBits - sizeof(BIPHeader)) /
-            sizeof(uint32_t);
+        (bip_header.fileHeader.bfOffBits - sizeof(BIPHeader)) /
+        sizeof(uint32_t);
         if (inferred > bip_header.biClrUsed)
             bip_header.biClrUsed = static_cast<uint32_t>(inferred);
     }
-
+    
     // Read palette
     for (uint32_t i = 0; i < bip_header.biClrUsed; ++i) {
         uint32_t color;
         infile.read(reinterpret_cast<char*>(&color), sizeof(color));
-
+        
 #ifdef __LITTLE_ENDIAN__
         color = byteswap(color);
 #endif
         image.palette.push_back(color | 0xFF);
     }
-
+    
     image.palette.resize(bip_header.biClrUsed);
-
+    
     image.width  = std::abs(bip_header.biWidth);
     image.height = std::abs(bip_header.biHeight);
-
+    
     // Fix: correct row math (no floats)
     const size_t rowSize =
-        ((image.width * bip_header.biBitCount + 31) / 32) * 4;
+    ((image.width * bip_header.biBitCount + 31) / 32) * 4;
     const size_t pixelBytes =
-        (image.width * bip_header.biBitCount + 7) / 8;
-
+    (image.width * bip_header.biBitCount + 7) / 8;
+    
     infile.seekg(bip_header.fileHeader.bfOffBits, std::ios_base::beg);
-
+    
     uint8_t* dst = image.pixels.data();
-
+    
     for (int y = 0; y < image.height; ++y) {
         infile.read(reinterpret_cast<char*>(dst + y * pixelBytes), pixelBytes);
         if (infile.gcount() != static_cast<std::streamsize>(pixelBytes)) {
@@ -222,7 +230,7 @@ static image::Image loadBMPImage(const std::filesystem::path& path)
         }
         infile.seekg(rowSize - pixelBytes, std::ios_base::cur);
     }
-
+    
     // BMP stored bottom-up when height > 0
     if (bip_header.biHeight > 0)
         flipBitmapImageVertically(image);
@@ -234,7 +242,7 @@ static image::Image loadBMPImage(const std::filesystem::path& path)
             image.pixels[i + 3] = 255 - image.pixels[i + 3];
         }
     }
-
+    
     return image;
 }
 
@@ -263,7 +271,7 @@ static bool saveBMPImage(const std::filesystem::path& path, const image::Image& 
     bip_header.fileHeader.bfType[1] = 'M';
     bip_header.fileHeader.bfSize = bip_header.biSizeImage + (uint32_t)image.palette.size() * sizeof(uint32_t);
     bip_header.fileHeader.bfOffBits = sizeof(BIPHeader) + bip_header.biClrUsed * sizeof(uint32_t);
-
+    
     std::ofstream outfile;
     outfile.open(path, std::ios::out | std::ios::binary);
     if (!outfile.is_open()) {
@@ -338,7 +346,7 @@ static image::Image loadPBMImage(const std::filesystem::path& path)
     
     infile.read((char *)image.pixels.data(), length);
     infile.close();
-        
+    
     return image;
 }
 
@@ -436,7 +444,7 @@ static image::Image loadPNGImage(const std::filesystem::path& path)
 static void pngWriteCallback(png_structp png, png_bytep data, png_size_t length) {
     auto* stream = static_cast<std::ofstream*>(png_get_io_ptr(png));
     stream->write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(length));
-
+    
     if (!*stream) {
         png_error(png, "Failed to write PNG data.");
     }
@@ -445,29 +453,29 @@ static void pngWriteCallback(png_structp png, png_bytep data, png_size_t length)
 static void pngFlushCallback(png_structp png) {
     auto* stream = static_cast<std::ofstream*>(png_get_io_ptr(png));
     stream->flush();
-
+    
     if (!*stream) {
         png_error(png, "Failed to flush PNG data.");
     }
 }
 
 static bool savePNGImage(const std::filesystem::path& path, const image::Image& image) {
-
+    
     // Open file
     std::ofstream file(path, std::ios::binary);
     if (!file) {
         std::cerr << "Error: Unable to open file for writing: "
-                  << path.filename().string() << std::endl;
+        << path.filename().string() << std::endl;
         return false;
     }
-
+    
     // Create PNG write struct
     png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
     if (!png) {
         std::cerr << "Error: Unable to create PNG write struct." << std::endl;
         return false;
     }
-
+    
     // Create PNG info struct
     png_infop info = png_create_info_struct(png);
     if (!info) {
@@ -475,24 +483,24 @@ static bool savePNGImage(const std::filesystem::path& path, const image::Image& 
         png_destroy_write_struct(&png, nullptr);
         return false;
     }
-
+    
     // Setup error handling
     if (setjmp(png_jmpbuf(png))) {
         std::cerr << "Error: Exception during PNG creation." << std::endl;
         png_destroy_write_struct(&png, &info);
         return false;
     }
-
+    
     // Initialize custom file I/O
     png_set_write_fn(png, &file, pngWriteCallback, pngFlushCallback);
-
+    
     // Set image header info
     if (image.bitDepth == 24 || image.bitDepth == 32) {
         std::cerr << "Error: Unsupported bit depth." << std::endl;
         png_destroy_write_struct(&png, &info);
         return false;
     }
-
+    
     png_set_IHDR(png, info,
                  image.width,
                  image.height,
@@ -501,37 +509,37 @@ static bool savePNGImage(const std::filesystem::path& path, const image::Image& 
                  PNG_INTERLACE_NONE,
                  PNG_COMPRESSION_TYPE_DEFAULT,
                  PNG_FILTER_TYPE_DEFAULT);
-
+    
     png_write_info(png, info);
-
+    
     // Write image data row by row
     std::vector<png_bytep> row_pointers(image.height);
-
+    
     for (size_t y = 0; y < image.height; ++y) {
         row_pointers[y] = const_cast<png_bytep>(
-            image.pixels.data() + y * image.width * image.bitDepth
-        );
+                                                image.pixels.data() + y * image.width * image.bitDepth
+                                                );
     }
-
+    
     png_write_image(png, row_pointers.data());
-
+    
     // End write
     png_write_end(png, nullptr);
-
+    
     // Cleanup
     png_destroy_write_struct(&png, &info);
-
+    
     file.close();
-
+    
     if (!file) {
         std::cerr << "Error: Failed to save PNG file: "
-                  << path.filename().string() << std::endl;
+        << path.filename().string() << std::endl;
         return false;
     }
-
+    
     std::cerr << "PNG file saved successfully: "
-              << path.filename().string() << std::endl;
-
+    << path.filename().string() << std::endl;
+    
     return true;
 }
 
@@ -552,7 +560,7 @@ static image::Image loadRawImage(const std::filesystem::path& path) {
     
     infile.open(path, std::ios::in | std::ios::binary);
     if (!infile.is_open()) return image;
-
+    
     image.pixels.reserve(fsize);
     image.pixels.resize(fsize);
     infile.read((char *)image.pixels.data(), fsize);
@@ -655,4 +663,415 @@ namespace image {
         
         return false;
     }
-}
+    
+    namespace detail {
+        
+        struct RGBA {
+            std::uint8_t r, g, b, a;
+        };
+        
+        constexpr std::uint32_t packRGBA(const RGBA& c)
+        {
+            return (static_cast<std::uint32_t>(c.r) << 24) |
+            (static_cast<std::uint32_t>(c.g) << 16) |
+            (static_cast<std::uint32_t>(c.b) << 8)  |
+            static_cast<std::uint32_t>(c.a);
+        }
+        
+        constexpr RGBA unpackRGBA(const std::uint32_t c)
+        {
+            return {
+                static_cast<std::uint8_t>(c >> 24),
+                static_cast<std::uint8_t>(c >> 16),
+                static_cast<std::uint8_t>(c >> 8),
+                static_cast<std::uint8_t>(c)
+            };
+        }
+        
+        constexpr std::uint8_t to5Bit(const std::uint8_t v)
+        {
+            return static_cast<std::uint8_t>((v * 31u + 127u) / 255u);
+        }
+        
+        constexpr std::uint8_t from5Bit(const std::uint8_t v)
+        {
+            return static_cast<std::uint8_t>((v * 255u + 15u) / 31u);
+        }
+        
+        constexpr std::uint8_t grayscale(const RGBA& c)
+        {
+            return static_cast<std::uint8_t>(
+                                             (299u * c.r + 587u * c.g + 114u * c.b + 500u) / 1000u
+                                             );
+        }
+        
+        void validate(const Image& image)
+        {
+            if (image.width <= 0 || image.height <= 0)
+                throw std::invalid_argument("Invalid image dimensions.");
+            
+            const std::uint64_t count =
+            static_cast<std::uint64_t>(image.width) * image.height;
+            
+            if (count > static_cast<std::uint64_t>(
+                                                   std::numeric_limits<std::size_t>::max()))
+                throw std::invalid_argument("Image is too large.");
+        }
+        
+        std::uint8_t readPacked(
+                                const std::vector<std::uint8_t>& pixels,
+                                const std::size_t index,
+                                const std::uint8_t depth)
+        {
+            const std::size_t bit = index * depth;
+            const std::size_t byte = bit / 8;
+            const unsigned shift = 8 - depth - (bit % 8);
+            
+            return static_cast<std::uint8_t>(
+                                             (pixels[byte] >> shift) & ((1u << depth) - 1u)
+                                             );
+        }
+        
+        void writePacked(
+                         std::vector<std::uint8_t>& pixels,
+                         const std::size_t index,
+                         const std::uint8_t depth,
+                         const std::uint8_t value)
+        {
+            const std::size_t bit = index * depth;
+            const std::size_t byte = bit / 8;
+            const unsigned shift = 8 - depth - (bit % 8);
+            const std::uint8_t mask =
+            static_cast<std::uint8_t>(((1u << depth) - 1u) << shift);
+            
+            pixels[byte] = static_cast<std::uint8_t>(
+                                                     (pixels[byte] & ~mask) | ((value << shift) & mask)
+                                                     );
+        }
+        
+        std::vector<RGBA> decode(const Image& image)
+        {
+            validate(image);
+            
+            const std::size_t count =
+            static_cast<std::size_t>(image.width) * image.height;
+            
+            std::vector<RGBA> result;
+            result.reserve(count);
+            
+            auto requireSize = [&](const std::size_t expected)
+            {
+                if (image.pixels.size() != expected)
+                    throw std::invalid_argument("Invalid pixel data size.");
+            };
+            
+            switch (image.colorType)
+            {
+                case ColourType::Grayscale:
+                {
+                    const auto depth = image.bitDepth;
+                    
+                    if (depth != 1 && depth != 2 &&
+                        depth != 4 && depth != 8)
+                        throw std::invalid_argument("Unsupported grayscale depth.");
+                    
+                    const std::size_t expected = (count * depth + 7) / 8;
+                    requireSize(expected);
+                    
+                    const unsigned maxValue = (1u << depth) - 1u;
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto sample = readPacked(image.pixels, i, depth);
+                        const auto value = static_cast<std::uint8_t>(
+                                                                     (sample * 255u + maxValue / 2) / maxValue
+                                                                     );
+                        
+                        result.push_back({value, value, value, 255});
+                    }
+                    break;
+                }
+                    
+                case ColourType::Indexed:
+                {
+                    const auto depth = image.bitDepth;
+                    
+                    if (depth != 1 && depth != 2 &&
+                        depth != 4 && depth != 8)
+                        throw std::invalid_argument("Unsupported indexed depth.");
+                    
+                    if (image.palette.empty() ||
+                        image.palette.size() > (1u << depth))
+                        throw std::invalid_argument("Invalid colour palette.");
+                    
+                    requireSize((count * depth + 7) / 8);
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto index = readPacked(image.pixels, i, depth);
+                        
+                        if (index >= image.palette.size())
+                            throw std::invalid_argument("Palette index out of range.");
+                        
+                        result.push_back(unpackRGBA(image.palette[index]));
+                    }
+                    break;
+                }
+                    
+                case ColourType::RGB:
+                {
+                    if (image.bitDepth != 8)
+                        throw std::invalid_argument("Unsupported RGB depth.");
+                    
+                    requireSize(count * 3);
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto p = i * 3;
+                        result.push_back({
+                            image.pixels[p],
+                            image.pixels[p + 1],
+                            image.pixels[p + 2],
+                            255
+                        });
+                    }
+                    break;
+                }
+                    
+                case ColourType::GrayscaleAlpha:
+                {
+                    if (image.bitDepth != 8)
+                        throw std::invalid_argument("Unsupported grayscale-alpha depth.");
+                    
+                    requireSize(count * 2);
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto p = i * 2;
+                        const auto gray = image.pixels[p];
+                        
+                        result.push_back({
+                            gray, gray, gray, image.pixels[p + 1]
+                        });
+                    }
+                    break;
+                }
+                    
+                case ColourType::RGBA:
+                {
+                    if (image.bitDepth != 8)
+                        throw std::invalid_argument("Unsupported RGBA depth.");
+                    
+                    requireSize(count * 4);
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto p = i * 4;
+                        
+                        result.push_back({
+                            image.pixels[p],
+                            image.pixels[p + 1],
+                            image.pixels[p + 2],
+                            image.pixels[p + 3]
+                        });
+                    }
+                    break;
+                }
+                    
+                case ColourType::HighColour:
+                {
+                    requireSize(count * 2);
+                    
+                    for (std::size_t i = 0; i < count; ++i)
+                    {
+                        const auto p = i * 2;
+                        
+                        const std::uint16_t value =
+                        static_cast<std::uint16_t>(image.pixels[p]) |
+                        (static_cast<std::uint16_t>(image.pixels[p + 1]) << 8);
+                        
+                        result.push_back({
+                            from5Bit((value >> 10) & 0x1F),
+                            from5Bit((value >> 5) & 0x1F),
+                            from5Bit(value & 0x1F),
+                            static_cast<uint8_t>((value & 0x8000) ? 255 : 0)
+                        });
+                    }
+                    break;
+                }
+                    
+                default:
+                    throw std::invalid_argument("Unknown image colour type.");
+            }
+            
+            return result;
+        }
+        
+    } // namespace detail
+    
+    
+    Image convertColorType(const Image& image, const ColourType colorType)
+    {
+        using namespace detail;
+        
+        auto rgba = decode(image);
+        
+        Image output{};
+        output.width = image.width;
+        output.height = image.height;
+        output.colorType = colorType;
+        
+        const std::size_t count = rgba.size();
+        
+        switch (colorType)
+        {
+            case ColourType::Grayscale:
+            {
+                output.bitDepth = 8;
+                output.bitCount = 8;
+                output.pixels.resize(count);
+                
+                for (std::size_t i = 0; i < count; ++i)
+                    output.pixels[i] = grayscale(rgba[i]);
+                
+                break;
+            }
+                
+            case ColourType::RGB:
+            {
+                output.bitDepth = 8;
+                output.bitCount = 24;
+                output.pixels.resize(count * 3);
+                
+                for (std::size_t i = 0; i < count; ++i)
+                {
+                    const auto p = i * 3;
+                    output.pixels[p]     = rgba[i].r;
+                    output.pixels[p + 1] = rgba[i].g;
+                    output.pixels[p + 2] = rgba[i].b;
+                }
+                
+                break;
+            }
+                
+            case ColourType::GrayscaleAlpha:
+            {
+                output.bitDepth = 8;
+                output.bitCount = 16;
+                output.pixels.resize(count * 2);
+                
+                for (std::size_t i = 0; i < count; ++i)
+                {
+                    const auto p = i * 2;
+                    output.pixels[p]     = grayscale(rgba[i]);
+                    output.pixels[p + 1] = rgba[i].a;
+                }
+                
+                break;
+            }
+                
+            case ColourType::RGBA:
+            {
+                output.bitDepth = 8;
+                output.bitCount = 32;
+                output.pixels.resize(count * 4);
+                
+                for (std::size_t i = 0; i < count; ++i)
+                {
+                    const auto p = i * 4;
+                    output.pixels[p]     = rgba[i].r;
+                    output.pixels[p + 1] = rgba[i].g;
+                    output.pixels[p + 2] = rgba[i].b;
+                    output.pixels[p + 3] = rgba[i].a;
+                }
+                
+                break;
+            }
+                
+            case ColourType::HighColour:
+            {
+                output.bitDepth = 5;
+                output.bitCount = 16;
+                output.pixels.resize(count * 2);
+                
+                for (std::size_t i = 0; i < count; ++i)
+                {
+                    const auto& c = rgba[i];
+                    
+                    const std::uint16_t value =
+                    (c.a >= 128 ? 0x8000 : 0) |
+                    (to5Bit(c.r) << 10) |
+                    (to5Bit(c.g) << 5) |
+                    to5Bit(c.b);
+                    
+                    const auto p = i * 2;
+                    output.pixels[p]     = value & 0xFF;
+                    output.pixels[p + 1] = value >> 8;
+                }
+                
+                break;
+            }
+                
+            case ColourType::Indexed:
+            {
+                std::unordered_map<std::uint32_t, std::uint8_t> indices;
+                
+                for (const auto& c : rgba)
+                {
+                    const auto key = packRGBA(c);
+                    
+                    if (indices.find(key) == indices.end())
+                    {
+                        if (output.palette.size() >= 256)
+                            throw std::invalid_argument(
+                                                        "Cannot convert to indexed colour: "
+                                                        "image contains more than 256 colours."
+                                                        );
+                        
+                        const auto index =
+                        static_cast<std::uint8_t>(output.palette.size());
+                        
+                        indices.emplace(key, index);
+                        output.palette.push_back(key);
+                    }
+                }
+                
+                const std::size_t paletteSize = output.palette.size();
+                
+                output.bitDepth = paletteSize <= 2 ? 1 :
+                paletteSize <= 4 ? 2 :
+                paletteSize <= 16 ? 4 : 8;
+                
+                output.bitCount = output.bitDepth;
+                
+                output.pixels.assign(
+                                     (count * output.bitDepth + 7) / 8, 0
+                                     );
+                
+                for (std::size_t i = 0; i < count; ++i)
+                {
+                    const auto key = packRGBA(rgba[i]);
+                    writePacked(
+                                output.pixels,
+                                i,
+                                output.bitDepth,
+                                indices.at(key)
+                                );
+                }
+                
+                break;
+            }
+                
+            default:
+                throw std::invalid_argument("Unknown destination colour type.");
+        }
+        
+        return output;
+    }
+    
+    void convertColorTypeInPlace(Image& image, const ColourType colorType)
+    {
+        Image converted = convertColorType(image, colorType);
+        image = std::move(converted);
+    }
+} // namespace image

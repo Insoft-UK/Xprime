@@ -33,11 +33,6 @@ final class CustomIconButton: NSButton {
     private(set) var isPressed = false
     
     @IBInspectable var ignoreState: Bool = false
-//    {
-//        didSet {
-//            needsDisplay = true
-//        }
-//    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)

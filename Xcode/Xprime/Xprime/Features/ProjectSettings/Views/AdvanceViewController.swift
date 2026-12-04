@@ -24,7 +24,7 @@ import Cocoa
 
 final class AdvanceViewController: NSViewController, NSTextFieldDelegate, NSComboBoxDelegate {
     @IBOutlet weak var fallback: NSButton!
-    @IBOutlet weak var compression: NSButton!
+    @IBOutlet weak var minification: NSButton!
     
     private var projectManager: ProjectManager?
     
@@ -52,18 +52,18 @@ final class AdvanceViewController: NSViewController, NSTextFieldDelegate, NSComb
         configureFallbackSelection()
         configureFallbackActions()
         
-        configureCompressionSelection()
-        configureCompressionActions()
+        configureMinificationSelection()
+        configureMinificationActions()
     }
     
     // MARK: - Actions
     
     
-    @objc private func compressionSwitchToggled(_ sender: NSSwitch) {
+    @objc private func minificationSwitchToggled(_ sender: NSSwitch) {
         if sender.state == .on {
-            ProjectSettings.shared.compression = true
+            ProjectSettings.shared.minification = true
         } else {
-            ProjectSettings.shared.compression = false
+            ProjectSettings.shared.minification = false
         }
     }
     
@@ -86,12 +86,12 @@ final class AdvanceViewController: NSViewController, NSTextFieldDelegate, NSComb
         fallback.action = #selector(fallbackSwitchToggled(_:))
     }
     
-    private func configureCompressionSelection() {
-        self.compression.state = ProjectSettings.shared.compression ? .on : .off
+    private func configureMinificationSelection() {
+        self.minification.state = ProjectSettings.shared.minification ? .on : .off
     }
     
-    private func configureCompressionActions() {
-        compression.target = self
-        compression.action = #selector(compressionSwitchToggled)
+    private func configureMinificationActions() {
+        minification.target = self
+        minification.action = #selector(minificationSwitchToggled)
     }
 }

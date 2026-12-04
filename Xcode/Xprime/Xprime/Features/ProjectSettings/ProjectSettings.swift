@@ -21,10 +21,9 @@
 // SOFTWARE.
 
 fileprivate enum DefaultsKey {
-    static let compression = "Compression"
+    static let minification = "Minification"
     static let include = "include"
     static let lib = "lib"
-    static let bin = "bin"
     static let plainFallbackText = "PlainFallbackText"
     static let language = "Language"
     static let cas = "CAS"
@@ -35,17 +34,14 @@ final class ProjectSettings {
     static let shared = ProjectSettings()
     private init() {}
 
-    @UserDefault(key: DefaultsKey.compression, defaultValue: false)
-    var compression: Bool
+    @UserDefault(key: DefaultsKey.minification, defaultValue: false)
+    var minification: Bool
 
     @UserDefault(key: DefaultsKey.include, defaultValue: Constants.Toolchain.include)
     var include: String
 
     @UserDefault(key: DefaultsKey.lib, defaultValue: Constants.Toolchain.lib)
     var lib: String
-
-    @UserDefault(key: DefaultsKey.bin, defaultValue: Constants.Toolchain.bin)
-    var bin: String
 
     @UserDefault(key: DefaultsKey.plainFallbackText, defaultValue: true)
     var plainFallbackText: Bool

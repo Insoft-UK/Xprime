@@ -66,7 +66,7 @@ static std::string formatPPLHexData(const std::vector<uint8_t>& bytes) {
     uint64_t *data = (uint64_t *)bytes.data();
     
     for (;length >= 8; length-=8) {
-        if (length != bytes.size()) os << ",";
+        if (length != bytes.size()) os << ", ";
         os << "#" << std::uppercase << std::hex << std::setfill('0') << std::setw(16) << *data++ << ":64h";
     }
     return os.str();
@@ -82,7 +82,7 @@ static std::string generatePPLCode(const Image& image) {
             << "{\n"
             << "  {" << formatPPLHexData(image.pixels) << "},\n"
             << "  {" << std::dec << std::to_string(image.width) << "," << std::to_string(image.height) << "," << std::to_string(image.bitCount) << "},\n"
-            << "  {#FFFFFF:32h,#000000:32h}\n}";
+            << "  {#FFFFFF:32h, #000000:32h}\n}";
             
             utf8.append(os.str());
             break;
@@ -100,7 +100,7 @@ static std::string generatePPLCode(const Image& image) {
                 color = std::byteswap(color);
 #endif
                 color &= 0xFFFFFF;
-                if (i) os << ",";
+                if (i) os << ", ";
                 
                 os << "#" << std::uppercase << std::hex << std::setfill('0') << std::setw(6) << color << ":32h";
             }
@@ -162,6 +162,6 @@ namespace hpprime {
         if (language == Language::Python)
             output = convertPPLToPython(output);
         
-        return generatePPLCode(image);
+        return output;
     }
 }

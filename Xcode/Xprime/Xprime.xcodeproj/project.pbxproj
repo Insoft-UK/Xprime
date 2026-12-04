@@ -144,7 +144,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"$ACTION\" = \"build\" ]; then\n    # Get current date in YYYYMMDD format\n    #BUILD=$(date +\"%Y%m%d\")\n    #agvtool new-version -all $BUILD\n    \n    VERSION=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :CFBundleShortVersionString\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n  \n    BUILD=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :CFBundleVersion\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n  \n    MIN_OS=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :LSMinimumSystemVersion\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n        \n    if [[ \"$ARCHS_STANDARD\" == *\"arm64\"* && \"$ARCHS_STANDARD\" == *\"x86_64\"* ]]; then\n        ARCHITECTURE=\"universal\"\n    else\n        ARCHITECTURE=\"$ARCHS\"\n    fi\n\necho \"{\\n\\\n    \\\"latestVersion\\\": \\\"${VERSION}.${BUILD}\\\",\\n\\\n    \\\"build\\\": \\\"${BUILD}\\\",\\n\\\n    \\\"downloadURL\\\": \\\"http://insoft.uk/action/?method=downlink&path=macos&file=Xprime_${BUILD}.zip\\\",\\n\\\n    \\\"minimumOS\\\": \\\"${MIN_OS}\\\",\\n\\\n    \\\"architecture\\\": \\\"${ARCHITECTURE}\\\",\\n\\\n    \\\"releaseNotesURL\\\": \\\"http://insoft.uk/xprime-release-notes.txt\\\"\\n\\\n}\" > xprime-app-version.json\n\n\nfi\n";
+			shellScript = "if [ \"$ACTION\" = \"build\" ]; then\n    # Get current date in YYYYMMDD format\n    BUILD=$(date +\"%Y%m%d\")\n    #agvtool new-marketing-version 27.0\n    agvtool new-version -all $BUILD\n    \n    VERSION=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :CFBundleShortVersionString\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n  \n    BUILD=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :CFBundleVersion\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n  \n    MIN_OS=$(/usr/libexec/PlistBuddy \\\n        -c \"Print :LSMinimumSystemVersion\" \\\n        \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n        \n    BUNDLE_ID=$(/usr/libexec/PlistBuddy \\\n    -c \"Print :CFBundleIdentifier\" \\\n    \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n    \n    APP_NAME=$(/usr/libexec/PlistBuddy \\\n    -c \"Print :CFBundleName\" \\\n    \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\")\n        \n    if [[ \"$ARCHS_STANDARD\" == *\"arm64\"* && \"$ARCHS_STANDARD\" == *\"x86_64\"* ]]; then\n        ARCHITECTURE=\"universal\"\n    else\n        ARCHITECTURE=\"$ARCHS\"\n    fi\n\necho \"{\\n\\\n    \\\"latestVersion\\\": \\\"${VERSION}.${BUILD}\\\",\\n\\\n    \\\"build\\\": \\\"${BUILD}\\\",\\n\\\n    \\\"downloadURL\\\": \\\"https://www.insoft.uk/downloads/macos/${BUNDLE_ID}.zip\\\",\\n\\\n    \\\"minimumOS\\\": \\\"${MIN_OS}\\\",\\n\\\n    \\\"architecture\\\": \\\"${ARCHITECTURE}\\\",\\n\\\n    \\\"releaseNotesURL\\\": \\\"https://www.insoft.uk/${BUNDLE_ID}.txt\\\"\\n\\\n}\" > ${BUNDLE_ID}.json\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -296,7 +296,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20261102;
+				CURRENT_PROJECT_VERSION = 20261204;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 8XN79M4JCJ;
 				ENABLE_APP_SANDBOX = NO;
@@ -360,7 +360,7 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 20261102;
+				CURRENT_PROJECT_VERSION = 20261204;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 8XN79M4JCJ;
 				ENABLE_APP_SANDBOX = NO;

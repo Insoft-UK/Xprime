@@ -1,9 +1,8 @@
 {
-  "plainFallbackText" : true,
-  "lib" : "",
-  "include" : "",
-  "bin" : "$(DEVROOT)\/bin",
-  "cas" : false,
+  "include" : "$(DEVROOT)\/include",
   "language" : "hppplplus",
-  "compression" : false
+  "cas" : false,
+  "plainFallbackText" : true,
+  "lib" : "$(DEVROOT)\/lib",
+  "compression" : true
 }

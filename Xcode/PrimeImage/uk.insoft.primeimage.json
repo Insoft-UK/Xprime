@@ -1,0 +1,8 @@
+{
+    "latestVersion": "27.0.20261203",
+    "build": "20261203",
+    "downloadURL": "https://www.insoft.uk/downloads/macos/uk.insoft.primeimage.zip",
+    "minimumOS": "13.5",
+    "architecture": "universal",
+    "releaseNotesURL": "https://www.insoft.uk/uk.insoft.primeimage.txt"
+}

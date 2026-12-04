@@ -44,18 +44,21 @@ static std::string formatPPLHexData(const std::vector<uint8_t>& bytes) {
 }
 
 namespace hpprime {
-    std::string DIMGROB_P(Image image, const unsigned int grob) {
-        if (image.colorType != ColourType::HighColour && image.colorType != ColourType::RGBA) {
-            std::cerr << "Unsupported PNG colour type for DIMGROB_P!\n";
-            return "";
+    std::string DIMGROB_P(Image& image, const unsigned int grob)
+    {
+        if (image.colorType != ColourType::HighColour &&
+            image.colorType != ColourType::RGBA)
+        {
+            std::cerr << "Converting image to RGBA for DIMGROB_P compatibility.\n";
+            convertColorTypeInPlace(image, ColourType::RGBA);
         }
         
         std::ostringstream os;
         
         os << "DIMGROB_P("
-        << "G" << grob << ","
-        << image.width << ","
-        << image.height << ","
+        << "G" << grob << ", "
+        << image.width << ", "
+        << image.height << ", "
         << "{" << formatPPLHexData(image.pixels) << "});";
         
         return os.str();

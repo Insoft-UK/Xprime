@@ -36,7 +36,7 @@ final class AboutViewController: NSViewController {
         super.viewDidLoad()
         let bundleShortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "26.0"
         Version.stringValue = "Version \(bundleShortVersion)"
-        toolsInfo()
+        toolsVersionInfo()
     }
     
     override func viewDidAppear() {
@@ -119,6 +119,7 @@ final class AboutViewController: NSViewController {
             let bundleShortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "26.0"
             let bundleVersion = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
             Version.stringValue = "Version \(bundleShortVersion).\(bundleVersion)"
+            toolsBuildInfo()
             return
         }
         self.view.window?.close()
@@ -127,9 +128,10 @@ final class AboutViewController: NSViewController {
     override func mouseUp(with event: NSEvent) {
         let bundleShortVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "26.0"
         Version.stringValue = "Version \(bundleShortVersion)"
+        toolsVersionInfo()
     }
     
-    private func toolsInfo() {
+    private func toolsVersionInfo() {
         let tools = [
             ("HP PPL+", "hpppl+"),
             ("GROB", "grob"),
@@ -141,8 +143,20 @@ final class AboutViewController: NSViewController {
         Tools.stringValue = tools
             .map { "\($0.0) \(version(forTool: $0.1))" }
             .joined(separator: " - ")
+    }
+    
+    private func toolsBuildInfo() {
+        let tools = [
+            ("HP PPL+", "hpppl+"),
+            ("GROB", "grob"),
+            ("HP NOTE", "hpnote"),
+            ("HP FONT", "hpfont"),
+            ("PYTHON MINIFY", "pymin")
+        ]
 
-        Tools.isHidden = false
+        Tools.stringValue = tools
+            .map { "\($0.0) \(build(forTool: $0.1))" }
+            .joined(separator: " - ")
     }
     
     private func version(forTool tool: String) -> String {
@@ -150,6 +164,22 @@ final class AboutViewController: NSViewController {
         let version = ProcessRunner.run(
             executable: URL(fileURLWithPath: command),
             arguments: ["--version"]
+        )
+        
+        var text = version.out ?? "MISSING!"
+        
+        if text.hasSuffix("\n") {
+            text.removeLast()
+        }
+        
+        return text
+    }
+    
+    private func build(forTool tool: String) -> String {
+        let command = "\(ToolchainPaths.bin)/\(tool)"
+        let version = ProcessRunner.run(
+            executable: URL(fileURLWithPath: command),
+            arguments: ["--build"]
         )
         
         var text = version.out ?? "MISSING!"

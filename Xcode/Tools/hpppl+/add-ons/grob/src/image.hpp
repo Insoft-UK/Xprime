@@ -57,4 +57,7 @@ namespace image {
     
     Image loadImage(const std::filesystem::path& path);
     bool saveImage(const std::filesystem::path& path, const Image& image);
+    
+    Image convertColorType(const Image& image, const ColourType colorType);
+    void convertColorTypeInPlace(Image& image, const ColourType colorType);
 }

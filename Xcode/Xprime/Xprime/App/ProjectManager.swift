@@ -46,7 +46,6 @@ fileprivate struct Project: Codable {
     let compression: Bool
     let include: String
     let lib: String
-    let bin: String
     let language: String
     let plainFallbackText: Bool
     let cas: Bool
@@ -158,10 +157,9 @@ final class ProjectManager {
                 // Project is invalid/outdated
                 defaultProjectSettings()
                 project = .init(
-                    compression: ProjectSettings.shared.compression,
+                    compression: ProjectSettings.shared.minification,
                     include: ProjectSettings.shared.include,
                     lib: ProjectSettings.shared.lib,
-                    bin: ProjectSettings.shared.bin,
                     language: ProjectSettings.shared.language,
                     plainFallbackText: ProjectSettings.shared.plainFallbackText,
                     cas: ProjectSettings.shared.cas
@@ -173,10 +171,9 @@ final class ProjectManager {
             return
         }
         
-        ProjectSettings.shared.compression = project.compression
+        ProjectSettings.shared.minification = project.compression
         ProjectSettings.shared.include = project.include
         ProjectSettings.shared.lib = project.lib
-        ProjectSettings.shared.bin = project.bin
         ProjectSettings.shared.language = project.language
         ProjectSettings.shared.plainFallbackText = project.plainFallbackText
         ProjectSettings.shared.cas = project.cas
@@ -213,10 +210,9 @@ final class ProjectManager {
     @discardableResult
     func saveProjectAs(at url: URL) -> Bool {
         let project = Project(
-            compression: ProjectSettings.shared.compression,
+            compression: ProjectSettings.shared.minification,
             include: ProjectSettings.shared.include,
             lib: ProjectSettings.shared.lib,
-            bin: ProjectSettings.shared.bin,
             language: ProjectSettings.shared.language,
             plainFallbackText: ProjectSettings.shared.plainFallbackText,
             cas: ProjectSettings.shared.cas
@@ -296,10 +292,9 @@ final class ProjectManager {
     }
     
     private func defaultProjectSettings() {
-        ProjectSettings.shared.compression = false
+        ProjectSettings.shared.minification = false
         ProjectSettings.shared.include = Constants.Toolchain.include
         ProjectSettings.shared.lib = Constants.Toolchain.lib
-        ProjectSettings.shared.bin = Constants.Toolchain.bin
         ProjectSettings.shared.plainFallbackText = true
         ProjectSettings.shared.cas = false
     }

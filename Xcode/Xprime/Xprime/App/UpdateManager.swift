@@ -46,10 +46,12 @@ final class UpdateManager {
     /// - Returns: Nothing. The update check runs asynchronously and reports its
     ///   result through an update prompt or an informational or error message.
     func checkForAvailableUpdates(suppressNoUpdateAlert: Bool = false) {
-        guard let url = URL(string: "\(Constants.Insoft.website)/downloads/macos/xprime-app-version.json?") else { return }
+        guard let bundleIdentifier = Bundle.main.infoDictionary?["CFBundleIdentifier"] else { return }
+        guard let url = URL(string: "\(Constants.Insoft.website)/downloads/macos/\(bundleIdentifier).json?") else { return }
         
         let task = URLSession.shared.dataTask(with: url) { [weak self] data, _, error in
             guard let self = self else { return }
+            
             guard error == nil, let data = data else {
                 if !suppressNoUpdateAlert {
                     self.showError("Could not check for updates: \(error?.localizedDescription ?? "Unknown error")")

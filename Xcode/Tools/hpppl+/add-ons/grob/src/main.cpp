@@ -28,6 +28,8 @@
 #include <cstring>
 #include <iomanip>
 #include <cstdint>
+#include <string>
+#include <stdexcept>
 
 #include "image.hpp"
 #include "DIMGROB_P.hpp"
@@ -39,7 +41,6 @@
 #include "extensions.hpp"
 
 #define NAME "HP GROB"
-#define COMMAND_NAME "grob"
 #define MAX_LIST_LENGTH 10000
 
 namespace fs = std::filesystem;
@@ -64,24 +65,124 @@ static bool writeFile(const std::filesystem::path& path, const std::string& data
     return file.good();
 }
 
+std::string removeWhitespace(const std::string& str)
+{
+    std::string result = str;
+
+    result.erase(
+        std::remove_if(result.begin(), result.end(),
+            [](const unsigned char c) {
+                return std::isspace(c);
+            }),
+        result.end()
+    );
+
+    return result;
+}
+
+std::string minifyPPLNumbers(const std::string& source)
+{
+    static const std::regex pattern(R"(#[0-9a-fA-F]+:[0-9]+h\b)");
+
+    std::string result;
+    std::size_t position = 0;
+
+    for (std::sregex_iterator it(source.begin(), source.end(), pattern), end;
+         it != end; ++it)
+    {
+        const auto& match = *it;
+        const std::size_t start = match.position();
+        const std::string number = match.str();
+
+        result.append(source, position, start - position);
+
+        const auto suffix = number.find(':');
+        std::string digits = number.substr(1, suffix - 1);
+
+        const auto first = digits.find_first_not_of('0');
+
+        if (first == std::string::npos)
+            digits = "0";
+        else
+            digits.erase(0, first);
+
+        result += "#" + digits + number.substr(suffix);
+
+        position = start + match.length();
+    }
+
+    result.append(source, position, std::string::npos);
+
+    return result;
+}
+
+std::string minifyPythonNumbers(const std::string& source)
+{
+    static const std::regex pattern(R"(\b0[xX]([0-9a-fA-F]+)\b)");
+
+    std::string result;
+    std::size_t position = 0;
+
+    for (std::sregex_iterator it(source.begin(), source.end(), pattern), end;
+         it != end; ++it)
+    {
+        const auto& match = *it;
+        const std::size_t start = match.position();
+
+        const std::string digits = match[1].str();
+
+        // Remove leading zeros.
+        const auto first = digits.find_first_not_of('0');
+        const std::string trimmed =
+            first == std::string::npos ? "0" : digits.substr(first);
+
+        // Convert to decimal if it is shorter.
+        std::string replacement = match.str().substr(0, 2) + trimmed;
+
+        try
+        {
+            const auto value = std::stoull(trimmed, nullptr, 16);
+            const std::string decimal = std::to_string(value);
+
+            if (decimal.size() < replacement.size())
+                replacement = decimal;
+        }
+        catch (const std::out_of_range&)
+        {
+            // Keep the hexadecimal representation.
+        }
+
+        result.append(source, position, start - position);
+        result += replacement;
+
+        position = start + match.length();
+    }
+
+    result.append(source, position, std::string::npos);
+
+    return result;
+}
+
 
 // MARK: - Command Line
 static void printHelp(void)
 {
     std::cerr
     << "Copyright (C) 2024-" << YEAR << " Insoft.\n"
-    << "Insoft "<< NAME << " version, " << VERSION_NUMBER << " (BUILD " << BUNDLE_VERSION << ")\n"
+    << NAME << " version, " << VERSION << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "\n"
     << "Usage: " << COMMAND_NAME << " <input-file> [-o <output-file>] [-G<1-9>] [--language <language>] \n"
     << "\n"
     << "Options:\n"
     << "  -o <output-file>           Specify the filename for generated code.\n"
+    << "  -m or --minify             Specify whether the PPL/Python code should be minified.\n"
     << "  -G<1-9>                    Graphic object G1-G9 to for DIMGROB_P.\n"
     << "  -l --language <language>   Specify the output language (ppl or python).\n"
     << "\n"
     << "Additional Commands:\n"
     << "  " << COMMAND_NAME << " {--version | --help}\n"
     << "    --version                Display the version information.\n"
+    << "    --build                  Display the build information.\n"
     << "    --help                   Show this help message.\n";
 }
 
@@ -148,6 +249,7 @@ fs::path determineOutputPath(const fs::path& inpath, const fs::path& outpath) {
     return path;
 }
 
+
 // MARK: - Main
 int main(int argc, const char * argv[]) {
     std::string prefix, sufix;
@@ -155,6 +257,7 @@ int main(int argc, const char * argv[]) {
     
     unsigned int grob = 0;
     bool icon = false;
+    bool minify = false;
 
     
     std::string outpath_extension;
@@ -180,6 +283,11 @@ int main(int argc, const char * argv[]) {
             continue;
         }
         
+        if ( args == "-m" || args == "--minify" ) {
+            minify = true;
+            continue;
+        }
+        
         if (args == "-l" || args == "--language") {
             if ( ++n >= argc ) {
                 printUsageError();
@@ -187,11 +295,11 @@ int main(int argc, const char * argv[]) {
             }
             args = argv[n];
             
-            if (args == "python") {
+            if (args == "py" || args == "python") {
                 outpath_extension = ".py";
             }
             
-            if (args == "ppl") {
+            if (args == "ppl" || args == "hpppl") {
                 outpath_extension = ".hpppl";
             }
             continue;
@@ -208,12 +316,12 @@ int main(int argc, const char * argv[]) {
         }
         
         if (args == "--version") {
-            std::cout << VERSION_NUMBER << "." << BUNDLE_VERSION << "\n";
+            std::cout << VERSION << "\n";
             return 0;
         }
         
         if (args == "--build") {
-            std::cout << NUMERIC_BUILD << "\n";
+            std::cout << BUNDLE_VERSION << "\n";
             return 0;
         }
         
@@ -251,13 +359,19 @@ int main(int argc, const char * argv[]) {
         if (grob != 0) {
             output = hpprime::DIMGROB_P(image, grob);
         } else {
-            output = hpprime::GROB(image, outpath_extension == "py" ? hpprime::Language::Python : hpprime::Language::HPPPL);
+            output = hpprime::GROB(image, outpath_extension == ".py" ? hpprime::Language::Python : hpprime::Language::HPPPL);
             
             if (output.empty()) {
                 std::cerr << "❌ Unable to create GROB " << outpath.filename() << ".\n";
                 return 0;
             }
         }
+    }
+    
+    if (minify) {
+        output = removeWhitespace(output);
+        if (outpath_extension == ".py") output = minifyPythonNumbers(output);
+        if (outpath_extension == ".hpppl") output = minifyPPLNumbers(output);
     }
     
 

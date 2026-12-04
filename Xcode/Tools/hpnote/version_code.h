@@ -1,6 +1,6 @@
 // The MIT License (MIT)
 // 
-// Copyright (c) 2023 Insoft. All rights reserved.
+// Copyright (c) 2026 Insoft. All rights reserved.
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the Software), to deal
@@ -20,10 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#define VERSION_NUMBER        "1.0.1"
-#define VERSION_CODE          "A0B12-26K1"
-#define NUMERIC_BUILD          10112
-#define BUNDLE_VERSION        "20261102"
-#define INTERNAL_BUILD_CODE   "A0B12"
-#define DATE                  "2026 November 02"
+#define COMMAND_NAME          "hpnote"
+#define VERSION               "26.12"
+#define BUNDLE_VERSION        "20261203"
+#define DATE                  "2026 December 03"
 #define YEAR                  "2026"

@@ -170,7 +170,7 @@ final class DocumentManager {
         openWithTool(
             executableName: "grob",
             url: url,
-            arguments: ["--type", ProjectSettings.shared.language],
+            arguments: ["-l", ProjectSettings.shared.language == "python" ? "python" : "ppl"],
             failureMessage: "Failed to read from the image file.",
             successLog: "Importing \"\(url.lastPathComponent)\"\n"
         )

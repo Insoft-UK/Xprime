@@ -34,7 +34,6 @@
 #include "html.hpp"
 
 #define NAME "HP Note"
-#define COMMAND_NAME "hpnote"
 
 namespace fs = std::filesystem;
 
@@ -62,7 +61,7 @@ void help(void)
 {
     std::cerr
     << "Copyright (C) " << YEAR << " Insoft.\n"
-    << "Insoft "<< NAME << " version, " << VERSION_NUMBER << " (BUILD " << BUNDLE_VERSION << ")\n"
+    << NAME << " version, " << VERSION << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "\n"
     << "Usage: " << COMMAND_NAME << " <input-file>\n"
     << "  --plain-fallback           Includes the plain-text carbon copy fallback used for recovery"
@@ -71,6 +70,7 @@ void help(void)
     << "Additional Commands:\n"
     << "  " << COMMAND_NAME << " {--version | --help}\n"
     << "    --version                Display the version information.\n"
+    << "    --build                  Display the build information.\n"
     << "    --help                   Show this help message.\n";
 }
 
@@ -210,12 +210,12 @@ int main(int argc, const char * argv[]) {
             }
             
             if (args == "--version") {
-                std::cout << VERSION_NUMBER << "." << BUNDLE_VERSION << "\n";
+                std::cout << VERSION << "\n";
                 return 0;
             }
             
             if (args == "--build") {
-                std::cout << NUMERIC_BUILD << "\n";
+                std::cout << BUNDLE_VERSION << "\n";
                 return 0;
             }
             

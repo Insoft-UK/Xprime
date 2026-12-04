@@ -55,6 +55,7 @@ enum Constants {
         static let autoIndentation = NSUserInterfaceItemIdentifier("autoIndentation")
         static let substitution = NSUserInterfaceItemIdentifier("substitution")
         static let baseAppication = NSUserInterfaceItemIdentifier("Base Application")
+        static let toolsDirectory = NSUserInterfaceItemIdentifier("toolsDirectory")
     }
     
     enum BundleIdentifier {

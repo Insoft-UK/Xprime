@@ -1,44 +1,68 @@
-#!/bin/bash
-DIR=$(dirname "$0")
-cd "$DIR"
 
-clear
+#!/bin/bash
 
 set -euo pipefail
 
-TOOL_NAME="hpppl+"
-HTDOCS="/Applications/MAMP/htdocs"
-DATE=$(date +%Y%m%d)
+# Change to the project directory.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
+clear
+
+# Configuration.
+TOOL_NAME="$(basename "$PWD")"
+HTDOCS="/Applications/MAMP/htdocs"
+
+# Build configurations: source | destination | platform.
+BUILDS=(
+    "hppplplus-universal.pkg|${HTDOCS}/downloads/macos|macos_universal"
+    "build/win_x86_64/${TOOL_NAME}.exe|${HTDOCS}/downloads/pc|win_x86_64"
+    "build/linux_x86_64/${TOOL_NAME}|${HTDOCS}/downloads/linux|linux_x86_64"
+)
 
 echo
-echo "Creating distribution ZIP..."
+echo "Creating distribution ZIPs for ${TOOL_NAME}..."
+echo
 
-ditto \
-    -c \
-    -k \
-    --keepParent \
-    "build/arm64/${TOOL_NAME}" \
-    "${HTDOCS}/downloads/macos/hppplplus-macos_arm64-${DATE}.zip"
+for BUILD in "${BUILDS[@]}"; do
+
+    IFS='|' read -r SOURCE DESTINATION PLATFORM <<< "$BUILD"
+
+    # Check that the build and executable exist.
+    if [[ ! -e "$SOURCE" ]]; then
+        echo "Error: Build not found: ${SOURCE}" >&2
+        exit 1
+    fi
     
-    
-ditto \
-    -c \
-    -k \
-    --keepParent \
-    "build/x86_64/${TOOL_NAME}" \
-    "${HTDOCS}/downloads/macos/hppplplus-macos_x86_64-${DATE}.zip"
-    
-ditto \
-    -c \
-    -k \
-    --keepParent \
-    "build/win_x86_64/${TOOL_NAME}.exe" \
-    "${HTDOCS}/downloads/pc/hppplplus-win_x86_64-${DATE}.zip"
-    
-ditto \
-    -c \
-    -k \
-    --keepParent \
-    "build/linux_x86_64/${TOOL_NAME}" \
-    "${HTDOCS}/downloads/linux/hppplplus-linux_x86_64-${DATE}.zip"
+    # Use the executable's modification date.
+    if [[ -d "$SOURCE" ]]; then
+        EXECUTABLE="${SOURCE}/Contents/MacOS/${TOOL_NAME}"
+    else
+        EXECUTABLE="$SOURCE"
+    fi
+
+    if [[ ! -f "$EXECUTABLE" ]]; then
+        echo "Error: Executable not found: ${EXECUTABLE}" >&2
+        exit 1
+    fi
+
+    FILENAME="hppplplus-${PLATFORM}.zip"
+
+    # Create destination directory if necessary.
+    mkdir -p "$DESTINATION"
+
+    echo "Creating ${FILENAME}..."
+
+    ditto \
+        -c \
+        -k \
+        --keepParent \
+        "$SOURCE" \
+        "${DESTINATION}/${FILENAME}"
+
+    echo "Created: ${DESTINATION}/${FILENAME}"
+    echo
+
+done
+
+echo "Distribution ZIPs created successfully."

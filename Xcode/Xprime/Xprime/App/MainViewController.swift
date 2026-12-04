@@ -270,8 +270,8 @@ final class MainViewController: CustomViewController, NSTextViewDelegate, NSMenu
             let executable = URL(fileURLWithPath: ToolchainPaths.bin).appending(path: "hpppl+")
             var arguments: [String] = [url.path, "-o", "/dev/stdout", "--preview"]
             
-            if ProjectSettings.shared.compression {
-                arguments.append(contentsOf: ["--compress"])
+            if ProjectSettings.shared.minification {
+                arguments.append(contentsOf: ["--minify"])
             }
             
             let result = ProcessRunner.run(
@@ -1228,10 +1228,9 @@ final class MainViewController: CustomViewController, NSTextViewDelegate, NSMenu
         to destinationURL: URL
     ) -> (out: String?, err: String?, exitCode: Int32) {
 
-        let settings = ProjectSettings.shared
 
         let executableURL = URL(
-            fileURLWithPath: ToolchainPaths.resolvePath(settings.bin)
+            fileURLWithPath: ToolchainPaths.resolvePath(Settings.shared.bin)
         )
         .appending(path: "hpppl+")
 
@@ -1241,23 +1240,23 @@ final class MainViewController: CustomViewController, NSTextViewDelegate, NSMenu
             destinationURL.path
         ]
 
-        if settings.compression {
-            arguments.append("--compress")
+        if ProjectSettings.shared.minification {
+            arguments.append("--minify")
         }
         
         if ProjectSettings.shared.cas {
             arguments.append("--cas")
         }
 
-        if !settings.include.isEmpty {
+        if !ProjectSettings.shared.include.isEmpty {
             arguments.append(
-                "-I\(ToolchainPaths.resolvePath(settings.include))"
+                "-I\(ToolchainPaths.resolvePath(ProjectSettings.shared.include))"
             )
         }
 
-        if !settings.lib.isEmpty {
+        if !ProjectSettings.shared.lib.isEmpty {
             arguments.append(
-                "-L\(ToolchainPaths.resolvePath(settings.lib))"
+                "-L\(ToolchainPaths.resolvePath(ProjectSettings.shared.lib))"
             )
         }
 

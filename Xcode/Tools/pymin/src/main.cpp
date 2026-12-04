@@ -26,13 +26,13 @@
 #include <iostream>
 #include <string>
 #include <locale>
+#include <unistd.h>
 
 #include "../version_code.h"
 #include "timer.hpp"
 #include "extensions.hpp"
 
-#define NAME "Add-On"
-#define COMMAND_NAME "addon"
+#define NAME "Python Minify"
 
 namespace fs = std::filesystem;
 
@@ -43,14 +43,15 @@ namespace fs = std::filesystem;
 void help(void)
 {
     std::cerr
-    << "Copyright (C) 2024-" << YEAR << " Insoft.\n"
-    << "Insoft "<< NAME << " version, " << VERSION_NUMBER << " (BUILD " << BUNDLE_VERSION << ")\n"
+    << "Copyright (C) " << YEAR << " Insoft.\n"
+    << NAME << " version, " << VERSION << " (BUILD " << BUNDLE_VERSION << ")\n"
     << "\n"
     << "Usage: " << COMMAND_NAME << " <input-file>\n"
     << "\n"
     << "Additional Commands:\n"
     << "  " << COMMAND_NAME << " {--version | --help}\n"
     << "    --version                Display the version information.\n"
+    << "    --build                  Display the build information.\n"
     << "    --help                   Show this help message.\n";
 }
 
@@ -88,6 +89,8 @@ fs::path resolveOutputFile(const char *output_file) {
 }
 
 fs::path resolveOutputPath(const fs::path& inpath, const fs::path& outpath) {
+    if (inpath.empty() && outpath.empty()) return fs::path("/dev/stdout");
+    
     fs::path path = outpath;
     
     if (path == "/dev/stdout") return path;
@@ -152,12 +155,12 @@ int main(int argc, const char * argv[]) {
         }
         
         if (args == "--version") {
-            std::cout << VERSION_NUMBER << "." << BUNDLE_VERSION << "\n";
+            std::cout << VERSION << "\n";
             return 0;
         }
         
         if (args == "--build") {
-            std::cout << NUMERIC_BUILD << "\n";
+            std::cout << BUNDLE_VERSION << "\n";
             return 0;
         }
         
@@ -166,13 +169,24 @@ int main(int argc, const char * argv[]) {
     
     outpath = resolveOutputPath(inpath, outpath);
     
+    
     // Start measuring time
     Timer timer;
     
-    std::ifstream inputFile(inpath.string());
+    std::string source;
     
-    std::string source((std::istreambuf_iterator<char>(inputFile)),
-                        std::istreambuf_iterator<char>());
+    if (!isatty(STDIN_FILENO)) {
+        // Input is coming from a pipe or redirection
+        std::string input((std::istreambuf_iterator<char>(std::cin)),
+                          std::istreambuf_iterator<char>());
+        source = input;
+    } else {
+        std::ifstream inputFile(inpath.string());
+        
+        std::string input((std::istreambuf_iterator<char>(inputFile)),
+                            std::istreambuf_iterator<char>());
+        source = input;
+    }
     
     PythonMinifier minifier;
     
@@ -191,13 +205,10 @@ int main(int argc, const char * argv[]) {
     
     std::cerr << "Python Code (deflated " << (original_size - new_size) * 100 / original_size << "%)\n";
     
-    if (outpath == "/dev/stdout")
-    {
+    if (outpath == "/dev/stdout") {
         std::cout << result;
         std::cerr << '\n';
-    }
-    else
-    {
+    } else {
         std::ofstream outputFile(outpath.string());
 
         if (outputFile.is_open()) {
