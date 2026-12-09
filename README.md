@@ -10,7 +10,7 @@
 - [Note](Xcode/Tools/hpnote)
 - [Python Minify](Xcode/Tools/pymin)
 
-### [Xprime IDE](https://www.hpmuseum.org/forum/thread-23773.html)
+### [Xprime](https://www.hpmuseum.org/forum/thread-23773.html)
 Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Prime PPL, package it, and create runnable HP Prime applications.
 * Provides a code editor for PPL, PPL+ and Python source code
 * Converts PPL+ into HP Prime PPL
@@ -18,7 +18,9 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 * Packages the resulting code into an HP Prime application
 * Allows the resulting executable/application to be run on the HP Prime
 
-***Website:*** [Xprime](http://insoft.uk/downloads.html)</br>
+***Website:*** [Xprime](http://insoft.uk/software.html)</br>
+
+The major part of the version number is based on the macOS version available at the time, indicating which version of macOS the software was originally designed for, regardless of whether it also supports and runs on earlier versions of macOS.
 
 ### Xprime 27 Requirements
 Apple Silicon or intel</br>
