@@ -20,7 +20,11 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 
 ***Website:*** [Xprime](http://insoft.uk/software.html)</br>
 
+### macOS Application Versioning
 The major part of the version number is based on the macOS version available at the time, indicating which version of macOS the software was originally designed for, regardless of whether it also supports and runs on earlier versions of macOS.
+
+### Command-Line Tool Versioning
+The major part of the version number represents the year the command-line tool was developed, while the minor part represents the month of that year. Unlike macOS applications, the version number is therefore based on its development date rather than the macOS version it was designed for.
 
 ### Xprime 27 Requirements
 Apple Silicon or intel</br>
