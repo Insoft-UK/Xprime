@@ -26,6 +26,11 @@ The major part of the version number is based on the macOS version the software 
 ### Command-Line Tool Versioning
 The major part of the version number represents the year the command-line tool was developed, while the minor part represents the month of that year. Unlike macOS applications, the version number is therefore based on its development date rather than the macOS version it was designed for.
 
+### Build
+Build numbers are based on the ISO 8601 standard date format, using YYYYMMDD.
+
+For example: 20261210 (10 December 2026).
+
 ### Xprime 27 Requirements
 Apple Silicon or intel</br>
 **macOS 13 Ventura** or later</br>
