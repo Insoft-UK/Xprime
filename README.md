@@ -24,6 +24,12 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 
 **macOS applications:** The major version identifies the macOS generation targeted during development, while the minor version identifies subsequent releases.
 
+|Platform|Versioning|
+|---|---|
+|macOS applications |27.2 (macOS generation)|
+|iOS applications |26.12 (year.month)|
+|Command-line tools |26.12 (year.month)|
+
 ### Build
 Build numbers are based on the ISO 8601 standard date format, using YYYYMMDD.
 
