@@ -30,8 +30,7 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 |iOS applications |26.12 (year.month)|
 |Command-line tools |26.12 (year.month)|
 
-### Build
-Build numbers are based on the ISO 8601 standard date format, using YYYYMMDD.
+**Build** numbers follow an ISO 8601-inspired date and time format, using YYYYMMDD.HHmm in UTC.
 
 For example: 20261210 (10 December 2026).
 
