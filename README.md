@@ -20,11 +20,9 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 
 ***Website:*** [Xprime](http://insoft.uk/software.html)</br>
 
-### macOS Application Versioning
-The major part of the version number is based on the macOS version the software was originally designed for, regardless of whether it also supports and runs on earlier versions of macOS.
+**Command-line tools:** The version tells you when the software was developed or released.
 
-### Command-Line Tool Versioning
-The major part of the version number represents the year the command-line tool was developed, while the minor part represents the month of that year. Unlike macOS applications, the version number is therefore based on its development date rather than the macOS version it was designed for.
+**macOS applications:** The major version identifies the macOS generation targeted during development, while the minor version identifies subsequent releases.
 
 ### Build
 Build numbers are based on the ISO 8601 standard date format, using YYYYMMDD.
