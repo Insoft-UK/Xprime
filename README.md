@@ -32,7 +32,7 @@ Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Pri
 
 **Build** numbers follow an ISO 8601-inspired date and time format, using YYYYMMDD.HHmm in UTC.
 
-For example: 20261210 (10 December 2026).
+For example: 20261210.1422 represents 10 December 2026 at 14:22 (2:22 pm UTC).
 
 ### Xprime 27 Requirements
 Apple Silicon or intel</br>
