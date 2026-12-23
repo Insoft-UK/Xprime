@@ -11,8 +11,10 @@
 - [Python Minify](Xcode/Tools/pymin)
 
 ### [Xprime](https://www.hpmuseum.org/forum/thread-23773.html)
-Xprime is a lightweight IDE that lets you edit code, convert PPL+ code to HP Prime PPL, package it, and create runnable HP Prime applications.
-* Provides a code editor for PPL, PPL+ and Python source code
+Xprime is a lightweight code editor for the HP Prime, allowing you to edit PPL and MicroPython code, convert PPL+ code into HP Prime PPL, and package projects into runnable HP Prime applications.
+
+
+* Provides a code editor for PPL, PPL+ and MicroPython source code
 * Converts PPL+ into HP Prime PPL
 * Generate real .hpprgm files and install them directly into HP Prime Virtual
 * Packages the resulting code into an HP Prime application
